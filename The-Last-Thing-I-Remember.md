@@ -1,6 +1,8 @@
 # The Last Thing I Remember
 A practical guide to lucid dreaming
 
+By Nathaniel Houk
+
 ## The ticket in your hand
 You are standing on a station platform with a ticket folded into quarters. Rain is dripping from the roof. You unfold the ticket to check the time and discover that someone has written your childhood address on it. When you look up, the train is pulling into your kitchen.
 
