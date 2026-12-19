@@ -2,6 +2,8 @@
 
 By Nathaniel Houk
 
+<a href="The-Last-Thing-I-Remember-Cover.png"><img src="The-Last-Thing-I-Remember-Cover.png" width="180" alt="The Last Thing I Remember by Nathaniel Houk"/></a>
+
 **[Download the book and fillable dream journal (PDF)](https://raw.githubusercontent.com/natehouk/lucid-dreaming/master/The-Last-Thing-I-Remember-and-Dream-Journal.pdf)**
 
 Read the seven chapters and reading notes, then turn to the daily routine on page 10. The weekly review is on page 11, followed by a fillable page for each of seven mornings.
