@@ -20,3 +20,9 @@ A short practical guide adapted from [Lucid Dreaming](Lucid%20Dreaming.pptx). Th
 - [Print the 6 × 9 inch edition](The-Last-Thing-I-Remember.pdf)
 - [Listen to the seven chapters](The-Last-Thing-I-Remember.mp3) with synthetic narration using Piper and the US English Lessac medium voice. The reading notes appear in the text editions.
 - [Edit the manuscript](The-Last-Thing-I-Remember.md)
+
+## Related case study
+
+[The Single Halting Code: A Case Study in Continuous Lucid Dreaming](The-Single-Halting-Code.pdf) by Nathaniel Houk (PDF, 6 pages)
+
+Houk presents a personal case report and proposes a model for continuous lucid dreaming. The continuity he describes is self-reported.
