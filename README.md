@@ -1,11 +1,16 @@
-# lucid-dreaming
-Information on Lucid Dreaming: thoughts and experience about lucid dreamer from an experienced practioner.
+# The Last Thing I Remember
+
+By Nathaniel Houk
+
+**[Download the book and fillable dream journal (PDF)](https://raw.githubusercontent.com/natehouk/lucid-dreaming/master/The-Last-Thing-I-Remember-and-Dream-Journal.pdf)**
+
+Read the seven chapters and reading notes, then turn to the daily routine on page 10. The weekly review is on page 11, followed by a fillable page for each of seven mornings.
 
 ## Start tomorrow morning
 
-Save a private copy of the [fillable seven-day journal](Dream-Journal.pdf) outside this repository. Follow the [daily routine](Dream-Journal.md) after your usual wake-up. Leave the master blank.
+Save a private copy of the combined PDF or the [standalone journal](Dream-Journal.pdf) outside this repository. Open it in a PDF reader that saves form entries. Follow the [daily routine](Dream-Journal.md) after your usual wake-up. Leave the master blank.
 
-## The Last Thing I Remember
+## Standalone book editions
 
 A short practical guide adapted from [Lucid Dreaming](Lucid%20Dreaming.pptx). The station story and daytime rehearsal were written for this edition. The reading notes explain the research limits.
 
