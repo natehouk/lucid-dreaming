@@ -1,0 +1,129 @@
+// Run with Playwright and a Chromium browser installed. Only synthetic data.
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const base = process.argv[2] || "http://127.0.0.1:18743";
+const routes = [
+  ...fs.readFileSync("dist/sitemap.xml", "utf8").matchAll(/<loc>(.*?)<\/loc>/g),
+].map((m) => new URL(m[1]).pathname);
+async function run(browser, width) {
+  const context = await browser.newContext({
+    viewport: { width, height: 900 },
+    reducedMotion: "reduce",
+  });
+  const p = await context.newPage();
+  p.setDefaultTimeout(7500);
+  const errors = [];
+  p.on("pageerror", (err) => errors.push(err.message));
+  p.on("dialog", (d) => d.accept());
+  const visit = async (path) => {
+    const r = await p.goto(base + path, { waitUntil: "domcontentloaded" });
+    assert.equal(r.status(), 200, path);
+    await p.evaluate(() => document.fonts.ready);
+    assert(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      path + " overflow at " + width,
+    );
+    assert.equal(await p.locator("h1").count(), 1);
+  };
+  assert.equal(routes.length, 23);
+  for (const path of routes) await visit(path);
+  await p.click("#theme");
+  await visit("/");
+  assert.equal(await p.locator("html").getAttribute("data-theme"), "light");
+  if (width < 900) await p.click("#menu");
+  await p.click("nav a");
+  await p.click(".row");
+  await p.click('[data-answer="0"]');
+  await p.click('[data-answer="1"]');
+  await visit("/practice/");
+  assert.equal(await p.locator(".day").count(), 30);
+  await p.check(".day input >> nth=0");
+  const getFile = async (selector) => {
+    const [file] = await Promise.all([
+      p.waitForEvent("download"),
+      p.click(selector),
+    ]);
+    return fs.readFileSync(await file.path());
+  };
+  assert.match((await getFile("#calendar")).toString(), /COUNT=30/);
+  await visit("/read/2/");
+  await p.click("#bookmark");
+  await visit("/progress/");
+  assert.match(await p.innerText("#progress"), /1 \/ 8 lessons · 1 \/ 30 days/);
+  assert.match(await p.innerText("#progress"), /Saved section 2/);
+  await visit("/library/");
+  if (width > 900) {
+    const files = await p
+      .locator("[download]")
+      .evaluateAll((els) => els.map((e) => e.href));
+    assert.equal(files.length, 11);
+    for (const url of files) {
+      const path = decodeURIComponent(new URL(url).pathname).slice(1);
+      const response = await context.request.get(url);
+      assert.equal(response.status(), 200);
+      assert(fs.readFileSync(path).equals(await response.body()), path);
+    }
+  }
+  await p.waitForFunction(() => document.querySelector("audio").duration > 15);
+  await p.selectOption("#speed", "1.5");
+  await p.click("#forward");
+  await p.waitForFunction(
+    () => Number(localStorage.getItem("dream.position")) >= 14,
+  );
+  await p.reload({ waitUntil: "domcontentloaded" });
+  await p.waitForFunction(
+    () => document.querySelector("audio").currentTime >= 14,
+  );
+  assert.equal(await p.inputValue("#speed"), "1.5");
+  await visit("/journal/");
+  for (const date of ["2026-01-01", "2026-01-02"]) {
+    await p.click("#new");
+    await p.fill("[name=date]", date);
+    await p.fill("[name=title]", "<svg onload=alert(1)>");
+    await p.fill("[name=tags]", "rain, Rain");
+    await p.selectOption("[name=lucid]", "Yes");
+    await p.click("form .btn");
+  }
+  assert.equal(await p.locator("#entries svg").count(), 0);
+  assert.match(await p.innerText("#stats"), /rain × 2/);
+  assert.match(await p.innerText("#stats"), /Lucid · 2 of 2/);
+  await p.click("summary");
+  await p.click("text=Edit");
+  await p.fill("[name=title]", "Edited");
+  await p.click("form .btn");
+  const backup = await getFile("#export");
+  await p.click("summary");
+  await p.click("text=Delete");
+  assert.equal(await p.locator("details").count(), 1);
+  for (const buffer of [Buffer.from('{"version":1,"entries":[{}]}'), backup]) {
+    await p.setInputFiles("#file", {
+      name: "backup.json",
+      mimeType: "application/json",
+      buffer,
+    });
+    await p.waitForTimeout(150);
+    if (buffer !== backup)
+      assert.match(await p.innerText("#notice"), /Invalid/);
+  }
+  await p.fill("#search", "Edited");
+  assert.equal(await p.locator("details").count(), 1);
+  await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await context.setOffline(true);
+  await visit("/read/3/");
+  assert.deepEqual(errors, []);
+  await context.close();
+  console.log(
+    width + "px passed all routes, interactive journeys and offline reading",
+  );
+}
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    for (const width of [1440, 375]) await run(browser, width);
+  } finally {
+    await browser.close();
+  }
+})();
