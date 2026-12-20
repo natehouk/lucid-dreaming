@@ -1,0 +1,621 @@
+@font-face {
+  font-family: News;
+  src: url(/newsreader.woff2);
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: News;
+  src: url(/italic.woff2);
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: DM;
+  src: url(/dm-sans.woff2);
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --bg: #081524;
+  --panel: #102135;
+  --ink: #fff5e3;
+  --text: #c0ccda;
+  --gold: #f3c47d;
+  --line: #304154;
+  --serif: News, Georgia, serif;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #faf5eb;
+  --panel: #f2eada;
+  --ink: #10253a;
+  --text: #384857;
+  --gold: #864911;
+  --line: #d7c9b8;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    17px/1.65 DM,
+    system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+a {
+  color: var(--gold);
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  text-decoration: underline;
+}
+:focus-visible {
+  outline: 3px solid #68c9e6;
+  outline-offset: 4px;
+}
+.skip {
+  position: absolute;
+  top: -10rem;
+  background: var(--bg);
+  padding: 1rem;
+  z-index: 5;
+}
+.skip:focus {
+  top: 0;
+}
+.wrap {
+  width: min(86%, 1240px);
+  margin: auto;
+}
+.bar,
+.brand,
+nav,
+.actions,
+.between,
+.journal,
+.btn {
+  display: flex;
+  align-items: center;
+}
+.bar {
+  gap: 26px;
+  min-height: 84px;
+  font-size: 15px;
+}
+.bar a,
+.btn,
+.row,
+.secondary,
+.between a {
+  text-decoration: none;
+}
+.bar a:hover,
+.between a:hover,
+.secondary:hover {
+  text-decoration: underline;
+}
+header {
+  position: relative;
+  z-index: 2;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  gap: 11px;
+  color: var(--ink);
+  font: 500 27px/1 var(--serif);
+  letter-spacing: -0.7px;
+  margin-right: auto;
+  white-space: nowrap;
+}
+.brand img {
+  margin-top: -6px;
+}
+nav {
+  gap: clamp(20px, 2.4vw, 42px);
+}
+nav a {
+  color: var(--text);
+}
+nav a[aria-current] {
+  color: var(--gold);
+}
+button,
+.journal,
+.btn {
+  gap: 10px;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--gold);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font:
+    600 15px/1.35 DM,
+    sans-serif;
+  padding: 12px 19px;
+}
+.journal {
+  border-color: var(--gold);
+  padding: 10px 17px;
+}
+#theme,
+#menu {
+  border: 0;
+  font: 26px/1 Georgia;
+  padding: 7px;
+  color: var(--ink);
+}
+#menu {
+  display: none;
+}
+button:hover,
+.journal:hover {
+  background: var(--panel);
+}
+.hero {
+  background:
+    linear-gradient(90deg, #03122359, transparent 71%),
+    url(/railway.webp) center center/cover;
+  color: #e3e9ef;
+  border-bottom: 1px solid var(--line);
+}
+.hero .wrap {
+  min-height: clamp(585px, 46vw, 820px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: start;
+  padding: 58px 0;
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--gold);
+  font:
+    650 12px/1.5 DM,
+    sans-serif;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+}
+.eyebrow:before {
+  content: "✦";
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.hero .eyebrow,
+em {
+  color: #ffcb80;
+}
+[data-theme="light"] article em {
+  color: var(--gold);
+}
+h1,
+h2,
+h3 {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-weight: 450;
+  line-height: 1.07;
+  letter-spacing: -0.035em;
+  margin: 0;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(48px, 6vw, 86px);
+  margin: 26px 0 16px;
+}
+.hero h1 {
+  font-size: clamp(76px, 7vw, 118px);
+  line-height: 1;
+  color: #fff4df;
+  letter-spacing: -0.045em;
+  margin: 34px 0 14px;
+}
+em {
+  font-weight: 400;
+}
+.hero p,
+.lead {
+  max-width: 510px;
+  font-size: clamp(18px, 1.42vw, 23px);
+  line-height: 1.6;
+  margin: 0 0 32px;
+}
+.actions,
+.between {
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.btn {
+  display: inline-flex;
+  background: #f5c27b;
+  color: #101c29;
+  border: none;
+  padding: 17px 24px;
+  font-size: 16px;
+}
+.btn span {
+  font-size: 22px;
+  line-height: 1;
+  margin-left: 10px;
+}
+.btn:hover {
+  background: #ffda9d;
+  text-decoration: none;
+}
+.secondary {
+  font-size: 16px;
+  color: #fff5df;
+  font-weight: 550;
+  border-bottom: 1px solid #edc994aa;
+  padding: 5px 0;
+}
+.home,
+.inner {
+  padding: 70px 0 94px;
+}
+h2 {
+  font-size: clamp(38px, 4vw, 62px);
+  margin: 54px 0 20px;
+}
+h3 {
+  font-size: 29px;
+  letter-spacing: -0.02em;
+  margin: 32px 0 10px;
+}
+.between {
+  justify-content: space-between;
+  margin: 18px 0 26px;
+}
+.between h2,
+.row h3,
+aside h3 {
+  margin: 0;
+}
+.row,
+.day {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 70px 1fr auto;
+  gap: 20px;
+  padding: 27px 0;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+}
+.row h3 {
+  margin: 0 0 6px;
+}
+.row:hover h3,
+.row b,
+.row span,
+.day strong {
+  color: var(--gold);
+}
+.row span {
+  font: italic 34px var(--serif);
+}
+.row b {
+  font-size: 24px;
+  font-weight: 400;
+}
+.feature {
+  display: flex;
+  align-items: center;
+  gap: 9%;
+  margin: 60px 0;
+  padding: 6% 9%;
+  background: var(--panel);
+  border-block: 1px solid var(--line);
+}
+.feature img {
+  display: block;
+  box-shadow: 0 18px 30px #0005;
+  width: clamp(175px, 17vw, 265px);
+}
+.feature h2 {
+  margin-top: 24px;
+}
+.feature p {
+  max-width: 480px;
+}
+.inner {
+  max-width: 920px;
+  min-height: 70vh;
+}
+.inner:has(article) {
+  max-width: 740px;
+}
+.lead {
+  max-width: 690px;
+}
+article > p {
+  font: 400 23px/1.65 var(--serif);
+  color: var(--ink);
+}
+article p a {
+  font: 17px DM;
+}
+aside,
+.quiz,
+form,
+#stats {
+  padding: 30px;
+  margin: 36px 0;
+  background: var(--panel);
+  border-left: 2px solid var(--gold);
+}
+aside h3,
+#stats h2,
+.quiz h3 {
+  margin: 0 0 15px;
+}
+.quiz button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  margin: 12px 0;
+  border-color: var(--gold);
+}
+.day {
+  grid-template-columns: 26px 65px 1fr;
+  cursor: pointer;
+}
+.day:target {
+  background: var(--panel);
+}
+input,
+textarea,
+select {
+  background: var(--bg);
+  border-radius: 5px;
+  border: 1px solid var(--text);
+  padding: 10px;
+  color: var(--ink);
+  font: inherit;
+  max-width: 100%;
+}
+input[type="checkbox"] {
+  width: 21px;
+  height: 21px;
+  accent-color: var(--gold);
+}
+form label,
+#stats + label {
+  display: block;
+  margin-bottom: 16px;
+}
+form :is(input, textarea, select),
+#search,
+audio {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+audio {
+  margin: 24px 0;
+}
+button + button,
+#listen button,
+aside button {
+  margin: 8px 0 8px 8px;
+}
+summary {
+  cursor: pointer;
+  color: var(--gold);
+  font-weight: 600;
+}
+details a,
+#progress a,
+.download {
+  display: block;
+  padding: 9px 0;
+}
+.download,
+#entries details {
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+}
+#entries p {
+  white-space: pre-wrap;
+}
+#research {
+  margin-top: 70px;
+}
+#research h2 {
+  margin-top: 20px;
+}
+#warning:not(:empty) {
+  padding: 20px;
+  text-align: center;
+  background: var(--panel);
+}
+footer {
+  border-top: 1px solid var(--line);
+  padding: 20px 0;
+}
+@media (max-width: 1050px) {
+  .wrap {
+    width: 90%;
+  }
+  .bar,
+  nav {
+    gap: 16px;
+  }
+  .hero p {
+    max-width: 440px;
+  }
+  .hero {
+    background-position: 63% center;
+  }
+}
+@media (max-width: 940px) {
+  #menu {
+    display: block;
+  }
+  nav {
+    display: none;
+  }
+  nav.open {
+    display: grid;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: var(--bg);
+    padding: 24px 5%;
+    border-block: 1px solid var(--line);
+  }
+  .hero {
+    background-position: 70% center;
+    background-image:
+      linear-gradient(90deg, #031429eb, #03142988 46%, transparent 80%),
+      url(/railway.webp);
+  }
+  .hero h1 {
+    font-size: 68px;
+  }
+  .hero p {
+    max-width: 390px;
+  }
+  .hero .actions {
+    gap: 15px;
+  }
+  footer .bar {
+    flex-wrap: wrap;
+  }
+  .feature {
+    padding: 6%;
+  }
+}
+@media (max-width: 720px) {
+  .bar {
+    gap: 9px;
+    min-height: 68px;
+  }
+  .brand {
+    font-size: 21px;
+    gap: 6px;
+  }
+  .brand img {
+    width: 32px;
+    height: 32px;
+  }
+  #theme,
+  #menu {
+    font-size: 23px;
+    padding: 4px;
+  }
+  .journal {
+    font-size: 0;
+    gap: 0;
+    padding: 8px;
+  }
+  .wrap {
+    width: 89%;
+  }
+  .hero {
+    background-color: #061a2d;
+    background-image:
+      linear-gradient(#061a2d, transparent 11%), url(/railway.webp);
+    background-repeat: no-repeat;
+    background-size:
+      auto 78vw,
+      auto 78vw;
+    background-position: right bottom;
+  }
+  .hero .wrap {
+    min-height: 0;
+    padding: 47px 0 75vw;
+  }
+  .hero h1 {
+    font-size: clamp(42px, 12.6vw, 78px);
+    margin: 24px 0 12px;
+  }
+  .hero p {
+    font-size: 17px;
+    line-height: 1.53;
+    max-width: 470px;
+    margin-bottom: 20px;
+  }
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 1.65px;
+    gap: 8px;
+  }
+  .hero .actions {
+    gap: 12px;
+  }
+  .btn {
+    padding: 14px 16px;
+    font-size: 15px;
+  }
+  .btn span {
+    margin: 0;
+  }
+  .secondary {
+    font-size: 14px;
+  }
+  .home,
+  .inner {
+    padding: 44px 0 60px;
+  }
+  .between {
+    gap: 12px;
+  }
+  .row {
+    grid-template-columns: 32px 1fr auto;
+    gap: 10px;
+    font-size: 15px;
+  }
+  .row span {
+    font-size: 26px;
+  }
+  h3 {
+    font-size: 25px;
+  }
+  .feature {
+    display: block;
+    padding: 26px;
+  }
+  .feature img {
+    margin: 0 auto 34px;
+  }
+  article > p {
+    font-size: 21px;
+  }
+  .day {
+    gap: 10px;
+    grid-template-columns: 24px 52px 1fr;
+    font-size: 16px;
+  }
+  aside,
+  .quiz,
+  form,
+  #stats {
+    padding: 18px;
+  }
+  .actions {
+    gap: 10px;
+  }
+  footer .brand {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  a,
+  button {
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+}
