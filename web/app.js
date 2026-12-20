@@ -116,7 +116,7 @@ if ($("#count")) {
         "VERSION:2.0",
         "PRODID:-//Dream Remnant//Practice//EN",
         "BEGIN:VEVENT",
-        "UID:" + Date.now() + "@dreamremnant.netlify.app",
+        "UID:" + Date.now() + "@dreamremnant.org",
         "DTSTAMP:" + new Date().toISOString().replace(/[-:]|\.\d+/g, ""),
         "DTSTART:" + start,
         "DURATION:PT2M",

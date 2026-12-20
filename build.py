@@ -1,14 +1,14 @@
 """Generate crawlable pages and copy only explicitly published materials."""
 import hashlib
 import json
-import os
 from pathlib import Path
 import shutil
 from urllib.parse import quote
 from html import escape
 from lessons import lessons, days, sources
 
-base = os.environ.get("URL", "https://dreamremnant.netlify.app").rstrip("/")
+# Keep previews and local builds canonical to the public site.
+base = "https://dreamremnant.org"
 out = Path("dist")
 shutil.copytree("web", out, dirs_exist_ok=True)
 book = "The-Last-Thing-I-Remember"

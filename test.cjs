@@ -27,6 +27,9 @@ async function run(browser, width) {
       path + " overflow at " + width,
     );
     assert.equal(await p.locator("h1").count(), 1);
+    const canonical = "https://dreamremnant.org" + path;
+    assert.equal(await p.locator('link[rel="canonical"]').getAttribute("href"), canonical);
+    assert.equal(await p.locator('meta[property="og:url"]').getAttribute("content"), canonical);
   };
   assert.equal(routes.length, 23);
   for (const path of routes) await visit(path);
