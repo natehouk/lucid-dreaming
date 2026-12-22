@@ -50,7 +50,9 @@ def page(path, title, description, body, kind="WebPage"):
 <meta name="description" content="{description}"><meta property="og:title" content="{title} — Dream Remnant">
 <meta property="og:type" content="website"><meta property="og:url" content="{url}">
 <meta property="og:description" content="{description}"><meta property="og:image" content="{base}/social.jpg">
-<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/mark.svg">
+<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.ico" type="image/x-icon">
+<link rel="icon" href="/mark.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <script type="application/ld+json">{json.dumps(data)}</script>
 <script src="/theme.js"></script><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
