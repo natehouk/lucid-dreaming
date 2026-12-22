@@ -30,11 +30,14 @@ for name in files:
 
 nav = {"learn":"Lessons","practice":"30-day practice","library":"Library","progress":"My progress"}
 routes = []
+reading = []
 brand = '<a class="brand" href="/"><img src="/mark.svg" width="44" height="44" alt="">Dream Remnant</a>'
 safe = """<aside><strong>Sleep comes first.</strong> Keep your usual sleep schedule. Skip overnight alarms and waking reality tests. Pause if you feel distressed, confused or less rested. <a href="/learn/7/">When to seek help</a></aside>"""
 def page(path, title, description, body, kind="WebPage"):
     url = base+path
     routes.append(path)
+    if path not in ("/journal/", "/progress/"):
+        reading.append(f"- [{title}]({base}{path}): {description}")
     folder = out/path.strip("/")
     folder.mkdir(exist_ok=True, parents=True)
     links = "".join(f'<a href="/{p}/"'+(' aria-current="page"' if path.startswith('/'+p+'/') else '')+f'>{t}</a>' for p,t in nav.items())
@@ -135,6 +138,10 @@ intro("On this device","Dream journal","One record per morning. Entries stay in 
 <button class="btn">Save morning</button> <button type="button" id="cancel">Cancel</button></form>
 <div id="stats"></div><label>Search entries<input id="search" type="search"></label><section id="entries"></section></div>""")
 
+(out / "llms.txt").write_text(
+    "# Dream Remnant\n\n> A field guide to lucid dreaming.\n\n## Reading and practice\n\n"
+    + "\n".join(reading) + "\n", encoding="utf-8"
+)
 (out/"sitemap.xml").write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{base}{r}</loc></url>' for r in routes)+'</urlset>')
 (out/"robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n")
 paths=routes+['/'+p.name for p in Path("web").iterdir() if p.suffix in (".svg",".css",".woff2",".webp",".js") and p.name!="sw.js"]
