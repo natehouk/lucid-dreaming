@@ -1,0 +1,24 @@
+{
+  "name": "Dream Remnant",
+  "short_name": "Dream Remnant",
+  "description": "A field guide to lucid dreaming.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#081524",
+  "theme_color": "#081524",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

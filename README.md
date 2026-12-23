@@ -26,3 +26,14 @@ A short practical guide adapted from [Lucid Dreaming](Lucid%20Dreaming.pptx). Th
 [The Single Halting Code: A Case Study in Continuous Lucid Dreaming](The-Single-Halting-Code.pdf) by Nathaniel Houk (PDF, 6 pages)
 
 Houk presents a personal case report and proposes a model for continuous lucid dreaming. The continuity he describes is self-reported.
+
+## Website
+
+Published at [dreamremnant.org](https://dreamremnant.org/) via Netlify (`python3 build.py` → `dist/`). Generated discovery artifacts include `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/llms-full.txt`, and `/site.webmanifest`.
+
+```sh
+python3 build.py
+python3 validate_seo.py
+```
+
+See [MAINTENANCE.md](MAINTENANCE.md) for deployment, domain, and Playwright browser test instructions.
