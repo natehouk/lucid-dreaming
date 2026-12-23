@@ -153,6 +153,7 @@ def page(
 <link rel="icon" href="/mark.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="author" href="/humans.txt" type="text/plain">
 <link rel="preload" href="/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 {hero_preload}

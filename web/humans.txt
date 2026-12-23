@@ -1,0 +1,14 @@
+/* TEAM */
+Founder/Engineer: Nathaniel Houk
+Organization: Epsilon Records
+Contact: hello@epsilonrecords.com
+Location: Amsterdam, Netherlands
+Product: Dream Remnant — a field guide to lucid dreaming and companion to The Last Thing I Remember
+
+/* SITE */
+Last update: 2026/12/23
+Language: English
+Doctype: HTML5
+Standards: HTML5, CSS3, JavaScript
+Components: Newsreader, DM Sans, Service Worker, Web App Manifest
+Software: Python static site generator, Netlify

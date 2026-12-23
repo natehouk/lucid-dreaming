@@ -151,7 +151,7 @@ def main():
             if not vals or not vals[0].strip():
                 errors.append(f"{route}: missing {name}")
 
-        for rel_name in ("icon", "apple-touch-icon", "manifest"):
+        for rel_name in ("icon", "apple-touch-icon", "manifest", "author"):
             hrefs = link_hrefs(p, rel_name)
             if not hrefs:
                 errors.append(f"{route}: missing link rel={rel_name}")
@@ -235,6 +235,26 @@ def main():
         if f"Sitemap: {BASE}/sitemap.xml" not in robots_txt:
             errors.append("robots.txt missing canonical Sitemap directive")
 
+    # Validate humans.txt
+    humans_path = DIST / "humans.txt"
+    if not humans_path.is_file():
+        errors.append("humans.txt missing from dist/")
+    else:
+        humans_txt = humans_path.read_text(encoding="utf-8")
+        for token in (
+            "/* TEAM */",
+            "/* SITE */",
+            "Nathaniel Houk",
+            "Epsilon Records",
+            "Amsterdam, Netherlands",
+            "hello@epsilonrecords.com",
+            "Language: English",
+            "Doctype: HTML5",
+            "Standards: HTML5, CSS3, JavaScript",
+        ):
+            if token not in humans_txt:
+                errors.append(f"humans.txt missing {token!r}")
+
     # Validate llms.txt & llms-full.txt
     llms_path = DIST / "llms.txt"
     if not llms_path.is_file():
@@ -279,7 +299,7 @@ def main():
     print(
         f"SEO validation PASSED: {len(html_files)} HTML pages, "
         f"{len(locs)} sitemap URLs, unique titles/descriptions, "
-        "JSON-LD, OG/Twitter, manifest, robots.txt, llms.txt, llms-full.txt, netlify.toml"
+        "JSON-LD, OG/Twitter, manifest, robots.txt, humans.txt, llms.txt, llms-full.txt, netlify.toml"
     )
 
 
