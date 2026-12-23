@@ -31,8 +31,12 @@ async function run(browser, width) {
     assert.equal(await p.locator('link[rel="canonical"]').getAttribute("href"), canonical);
     assert.equal(await p.locator('meta[property="og:url"]').getAttribute("content"), canonical);
   };
-  assert.equal(routes.length, 23);
+  assert.equal(routes.length, 21);
   for (const path of routes) await visit(path);
+  for (const path of ["/journal/", "/progress/"]) {
+    await visit(path);
+    assert.match(await p.locator('meta[name="robots"]').getAttribute("content"), /noindex/);
+  }
   await p.click("#theme");
   await visit("/");
   assert.equal(await p.locator("html").getAttribute("data-theme"), "light");

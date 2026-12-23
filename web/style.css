@@ -268,7 +268,11 @@ h2 {
   font-size: clamp(38px, 4vw, 62px);
   margin: 54px 0 20px;
 }
-h3 {
+h3,
+.sub,
+.row h2,
+aside h2,
+.quiz h2 {
   font-size: 29px;
   letter-spacing: -0.02em;
   margin: 32px 0 10px;
@@ -278,8 +282,8 @@ h3 {
   margin: 18px 0 26px;
 }
 .between h2,
-.row h3,
-aside h3 {
+.row :is(h2, h3),
+aside :is(h2, h3) {
   margin: 0;
 }
 .row,
@@ -292,10 +296,10 @@ aside h3 {
   border-top: 1px solid var(--line);
   color: var(--text);
 }
-.row h3 {
+.row :is(h2, h3) {
   margin: 0 0 6px;
 }
-.row:hover h3,
+.row:hover :is(h2, h3),
 .row b,
 .row span,
 .day strong {
@@ -354,9 +358,9 @@ form,
   background: var(--panel);
   border-left: 2px solid var(--gold);
 }
-aside h3,
+aside :is(h2, h3),
 #stats h2,
-.quiz h3 {
+.quiz :is(h2, h3) {
   margin: 0 0 15px;
 }
 .quiz button {
@@ -580,7 +584,11 @@ footer {
   .row span {
     font-size: 26px;
   }
-  h3 {
+  h3,
+  .sub,
+  .row h2,
+  aside h2,
+  .quiz h2 {
     font-size: 25px;
   }
   .feature {
