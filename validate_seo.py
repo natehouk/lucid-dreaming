@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 
 BASE = "https://dreamremnant.org"
 DIST = Path("dist")
-NOINDEX_PATHS = {"/journal/", "/progress/"}
+NOINDEX_PATHS = {"/journal/", "/progress/", "/preview/"}
 
 
 class PageParser(HTMLParser):
