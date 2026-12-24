@@ -1,0 +1,20 @@
+Dream Remnant
+
+Confirm your email to get the book
+
+Someone asked for The Last Thing I Remember and the Dream Remnant newsletter with this address.
+
+When you confirm, you sign up for the newsletter and the rest of the book opens: chapters 2 to 7, the PDF, the EPUB and the audiobook.
+
+{{course}}You also asked to hear when the €99 course opens.
+
+{{/course}}
+Confirm and open the book: {{confirm}}
+
+Open the page and press the button within 12 hours. The link works once.
+
+If this wasn’t you, ignore this email. You won’t be signed up.
+
+Dream Remnant · Epsilon Records, Amsterdam
+Stop these emails: {{stop}}
+Privacy: {{site}}/about/#email-privacy

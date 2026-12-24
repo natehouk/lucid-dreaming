@@ -3,15 +3,20 @@
 Orca item 906 · owner: Nathaniel Houk · repo: `natehouk/lucid-dreaming` (site directory
 `dreamremnant.org`)
 
-Status: **phase 2 built on PR #12, not merged or deployed to production.**
+Status: **phases 2 and 3 built on PR #12, not merged or deployed to production. Signup is off
+until the owner approves the wording and adds the settings.**
 
 ### Owner decisions, 24 December 2026
 
 1. The preview design in the classic Epsilon branding is **approved** and now applies to
    the whole site. Newsreader stays for long-form prose.
-2. The **full book is free**. Every chapter and download stays open at its current URL with
-   no email gate. Only the **€99 course** is paid. This replaces the earlier plan for a
-   limited or newsletter-gated book.
+2. **Chapter 1 is free and open.** The rest of the book is free in exchange for a newsletter
+   signup: chapters 2 to 7 online, plus the PDF, EPUB and audiobook. This corrects the
+   earlier instruction the same day that the whole book stays ungated.
+3. The **€99 course** is the only paid product. Lessons, the 30-day practice and the journal
+   stay open.
+4. The signup is approved for building, with its own Kit tag and an optional course-interest
+   box. The owner sees the form and email text before anything goes live.
 
 The separate `/preview/` page is gone now that the real pages carry the design.
 
@@ -54,7 +59,7 @@ The separate `/preview/` page is gone now that the real pages carry the design.
   Keynote, and the **The Single Halting Code** case-study PDF.
 - 8 written lessons and a 30-day practice.
 - At the time of the audit the whole guide was **free and ungated**, with no paid tier,
-  email capture, price or waitlist. The guide stays that way.
+  email capture, price or waitlist.
 
 ### 1.4 Newsletter, Kit and analytics
 
@@ -153,32 +158,34 @@ studio.
 
 ### 2.4 Performance
 
-- All existing downloads stay published at their current URLs, including the slides.
+- All existing download URLs keep working. The book files show the signup page until unlocked.
 - Later option: offer a lighter cover image beside the PNG.
 - Budget: HTML+CSS+JS < 100 KB compressed, LCP < 2.0 s on a mid-range phone.
 
 ### 2.5 Reader paths
 
-- Home leads to the lessons and the free book, then to the course page.
-- No pop-ups, gates or email requirement on any chapter or download.
+- Home leads to the lessons and chapter 1, then to the signup for the full book and to the
+  course page.
+- No pop-ups. The only gate is on chapters 2 to 7 and the book files.
 
 ---
 
 ## 3. Funnel plan
 
-**Free book and lessons → optional newsletter and course interest → €99 course.**
+**Chapter 1 and lessons → newsletter signup for the full book, optional course interest → €99 course.**
 
-### 3.1 Free book and lessons
+### 3.1 Open to everyone
 
-Everything in the library, `/read/` and `/learn/` is open. Nothing is delivered by email.
+Chapter 1, the reading notes, `/learn/`, `/practice/`, `/journal/`, the standalone dream journal,
+the slides and the case study.
 
-### 3.2 Newsletter and course interest (prepared, not published)
+### 3.2 Newsletter signup for the rest of the book
 
-The markup is in [`signup/`](../signup/README.md) with the full list of what it needs. In
-short: two Kit tags, support in the fleet `/api/v1/epsilon` endpoint, confirmation emails
-and a privacy update. The endpoint currently accepts only its own origin,
-`madebyepsilon.com`, so a form here could not deliver. The validator blocks publishing one
-by accident.
+Built on this site at `/api/v1/dreamremnant`, following the double opt-in used by
+`madebyepsilon.com`. Confirming the email opens chapters 2 to 7 and the book files with a signed
+cookie. Course interest is a separate, unticked box with its own Kit tag. Unsubscribing keeps the
+book. Setup, settings and failure handling are in
+[`newsletter/README.md`](../newsletter/README.md).
 
 ### 3.3 €99 course
 
@@ -203,8 +210,8 @@ pre-order, curriculum or date, because none of those has been decided.
 | Phase | Scope | Status |
 | --- | --- | --- |
 | **1. Scope** | Audit, plan and design preview | Done, design approved |
-| **2. Site** | Epsilon design on every page, free book kept open, `/course/` page, signup markup prepared | Built on PR #12 |
-| **3. Signup** | Kit tags, endpoint support, emails, privacy update, then publish the forms | Needs owner setup |
+| **2. Site** | Epsilon design on every page and a `/course/` page | Built on PR #12 |
+| **3. Signup** | Book gate, signup, emails and privacy update | Built on PR #12, off. Needs owner approval and setup |
 | **4. Course** | Contents, date, payment and refund terms, then production and sale | Needs owner decisions |
 
 Rollback: every phase is a normal pull request, and Netlify keeps the previous deploy.
@@ -214,9 +221,11 @@ Rollback: every phase is a normal pull request, and Netlify keeps the previous d
 ```sh
 python3 build.py
 python3 validate_seo.py
-npx --yes http-server@14.1.1 dist -a 127.0.0.1 -p 18743 -c-1
+npm ci && npm test
+node netlify/dev.mjs 18743
 # In a second terminal, once the server is running and Playwright is available
 node test.cjs
+node signup.test.cjs
 ```
 
 `test.cjs` covers every route, the menu, both themes, contrast of the main text pairs,
@@ -226,8 +235,8 @@ reduced motion and layouts at 360, 768 and 1440 px.
 
 ## 5. Open owner decisions
 
-1. **Signup**: create the two Kit tags and choose between extending the shared endpoint and
-   deploying it on this site. Approve the form and email copy.
+1. **Signup**: approve the form and email copy, create the two Kit tags and add the settings.
+   Decide whether the book files and their history stay readable in the public repository.
 2. **Course**: contents, opening date, payment provider and refund terms.
 3. **Go-ahead threshold** for producing the course.
 4. **Audiobook**: keep the synthetic narration or fund a human one.

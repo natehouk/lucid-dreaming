@@ -31,9 +31,9 @@ async function run(browser, width) {
     assert.equal(await p.locator('link[rel="canonical"]').getAttribute("href"), canonical);
     assert.equal(await p.locator('meta[property="og:url"]').getAttribute("content"), canonical);
   };
-  assert.equal(routes.length, 22);
+  assert.equal(routes.length, 17);
   for (const path of routes) await visit(path);
-  for (const path of ["/journal/", "/progress/"]) {
+  for (const path of ["/journal/", "/progress/", "/unlock/", "/unsubscribe/"]) {
     await visit(path);
     assert.match(await p.locator('meta[name="robots"]').getAttribute("content"), /noindex/);
   }
@@ -63,17 +63,17 @@ async function run(browser, width) {
     return fs.readFileSync(await file.path());
   };
   assert.match((await getFile("#calendar")).toString(), /COUNT=30/);
-  await visit("/read/2/");
+  await visit("/read/8/");
   await p.click("#bookmark");
   await visit("/progress/");
   assert.match(await p.innerText("#progress"), /1 \/ 8 lessons · 1 \/ 30 days/);
-  assert.match(await p.innerText("#progress"), /Saved section 2/);
+  assert.match(await p.innerText("#progress"), /Saved section 8/);
   await visit("/library/");
   if (width > 900) {
     const files = await p
       .locator("[download]")
       .evaluateAll((els) => els.map((e) => e.href));
-    assert.equal(files.length, 11);
+    assert.equal(files.length, 6);
     for (const url of files) {
       const path = decodeURIComponent(new URL(url).pathname).slice(1);
       const response = await context.request.get(url);
@@ -81,17 +81,18 @@ async function run(browser, width) {
       assert(fs.readFileSync(path).equals(await response.body()), path);
     }
   }
-  await p.waitForFunction(() => document.querySelector("audio").duration > 15);
-  await p.selectOption("#speed", "1.5");
-  await p.click("#forward");
-  await p.waitForFunction(
-    () => Number(localStorage.getItem("dream.position")) >= 14,
-  );
-  await p.reload({ waitUntil: "domcontentloaded" });
-  await p.waitForFunction(
-    () => document.querySelector("audio").currentTime >= 14,
-  );
-  assert.equal(await p.inputValue("#speed"), "1.5");
+  // Without the reading cookie every gated address shows the signup page.
+  assert(!(await p.locator("#player").isVisible()));
+  for (const path of [
+    ...[2, 3, 4, 5, 6, 7].map((n) => `/read/${n}/`),
+    "/read/2",
+    "/The-Last-Thing-I-Remember-and-Dream-Journal.pdf",
+    ...["pdf", "epub", "mp3", "md"].map((x) => "/The-Last-Thing-I-Remember." + x),
+  ]) {
+    const response = await context.request.get(base + path);
+    assert.equal(response.status(), 403, path);
+    assert.match(await response.text(), /data-signup="gate"/, path);
+  }
   await visit("/journal/");
   for (const date of ["2026-01-01", "2026-01-02"]) {
     await p.click("#new");
@@ -126,7 +127,7 @@ async function run(browser, width) {
   assert.equal(await p.locator("details").count(), 1);
   await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await context.setOffline(true);
-  await visit("/read/3/");
+  await visit("/read/8/");
   assert.deepEqual(errors, []);
   await context.close();
   console.log(

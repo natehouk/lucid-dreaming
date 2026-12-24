@@ -684,6 +684,68 @@ details a,
   display: none !important;
 }
 
+/* Newsletter signup */
+.signup form,
+#unlock form {
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  border: 0;
+  box-shadow: none;
+}
+:is(.signup, #unlock) form > label {
+  font-weight: 700;
+}
+:is(.signup, #unlock) input[type="email"] {
+  min-height: 48px;
+}
+.signup p,
+#unlock p,
+#stop p {
+  margin: 14px 0;
+}
+.signup .check {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 500;
+}
+.signup .check input {
+  width: 24px;
+  margin: 0;
+}
+.small {
+  font-size: 15px;
+}
+.night .signup {
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(18px, 3vw, 26px);
+  --focus: #8040ff;
+}
+[data-theme="dark"] .night .signup {
+  --focus: #c6f432;
+}
+.signup > p:last-child {
+  margin-bottom: 0;
+}
+.signup-status:focus,
+#unlock-status:focus,
+#stop-status:focus {
+  outline: 0;
+}
+.book-offer {
+  align-items: start;
+}
+.book-offer .panel {
+  margin: 0;
+}
+
 @media (min-width: 1081px) {
   header {
     position: sticky;

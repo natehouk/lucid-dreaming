@@ -10,7 +10,12 @@ import xml.etree.ElementTree as ET
 
 BASE = "https://dreamremnant.org"
 DIST = Path("dist")
-NOINDEX_PATHS = {"/journal/", "/progress/"}
+GATED = Path("gated")
+NOINDEX_PATHS = {"/journal/", "/progress/", "/unlock/", "/unsubscribe/"}
+BOOK = "The-Last-Thing-I-Remember"
+GATED_FILES = [f"{BOOK}-and-Dream-Journal.pdf", f"{BOOK}.pdf", f"{BOOK}.epub", f"{BOOK}.mp3", f"{BOOK}.md"]
+# Served by netlify/functions/dreamremnant-book.mjs, never from dist/.
+GATED_PATHS = {f"/read/{i}/" for i in range(2, 8)} | {"/" + name for name in GATED_FILES}
 
 
 class PageParser(HTMLParser):
@@ -77,11 +82,78 @@ def url_exists_in_dist(url):
     if parsed.netloc != urlparse(BASE).netloc:
         return True
     path = unquote(parsed.path)
+    if path in GATED_PATHS:
+        return True
     if path.endswith("/"):
         target = DIST / path.lstrip("/") / "index.html"
     else:
         target = DIST / path.lstrip("/")
     return target.is_file()
+
+
+def words(text):
+    return " ".join(re.sub(r"[^\w]+", " ", re.sub(r"<[^>]+>|&#?\w+;", " ", text)).lower().split())
+
+
+def check_gate(errors):
+    """Nothing in dist/ may contain the gated chapters or files."""
+    sections = Path(BOOK + ".md").read_text(encoding="utf-8").split("\n## ")[1:]
+    # Any eight words in a row from a gated chapter count as a leak.
+    secret = set()
+    for section in sections[1:7]:
+        run = words(section.split("\n", 1)[1]).split()
+        secret.update(" ".join(run[i:i + 8]) for i in range(len(run) - 7))
+    # The open lessons share one safety phrase with chapter 4.
+    lesson = words(Path("lessons.py").read_text(encoding="utf-8")).split()
+    secret -= {" ".join(lesson[i:i + 8]) for i in range(len(lesson) - 7)}
+    hashes = {Path(name).read_bytes() for name in GATED_FILES}
+    for path in sorted(p for p in DIST.rglob("*") if p.is_file()):
+        rel = "/" + path.relative_to(DIST).as_posix()
+        data = path.read_bytes()
+        if data in hashes or rel in GATED_PATHS:
+            errors.append(f"{rel}: gated file published in dist/")
+        if path.suffix in (".html", ".txt", ".xml", ".js", ".json", ".md", ".webmanifest"):
+            text = words(data.decode("utf-8")).split()
+            if any(" ".join(text[i:i + 8]) in secret for i in range(len(text) - 7)):
+                errors.append(f"{rel}: contains text from a gated chapter")
+    for name in ("sitemap.xml", "llms.txt", "llms-full.txt"):
+        content = (DIST / name).read_text(encoding="utf-8")
+        for target in sorted(GATED_PATHS):
+            if BASE + target in content:
+                errors.append(f"{name}: lists gated {target}")
+    worker = (DIST / "sw.js").read_text(encoding="utf-8")
+    cached = json.loads(re.search(r"paths=(\[.*?\]);", worker).group(1))
+    for target in sorted(GATED_PATHS & set(cached)):
+        errors.append(f"sw.js: caches gated {target}")
+    for i in range(2, 8):
+        gate = GATED / "gate" / f"{i}.html"
+        page = GATED / "read" / f"{i}.html"
+        if not gate.is_file() or not page.is_file():
+            errors.append(f"gated/: chapter {i} was not built")
+            continue
+        for path in (gate, page):
+            if 'content="noindex' not in path.read_text(encoding="utf-8"):
+                errors.append(f"{path}: must be noindex")
+        text = words(gate.read_text(encoding="utf-8")).split()
+        if any(" ".join(text[j:j + 8]) in secret for j in range(len(text) - 7)):
+            errors.append(f"{gate}: contains chapter text")
+    for name in GATED_FILES:
+        if not (GATED / "files" / name).is_file():
+            errors.append(f"gated/: {name} was not built")
+
+
+def check_form(errors, route, raw):
+    """Every signup form states the newsletter, and course interest is never ticked."""
+    if "data-signup" not in raw:
+        return
+    for token in (
+        "Signing up means you’ll receive the Dream Remnant newsletter.",
+        'href="/unsubscribe/"',
+        'href="/about/#email-privacy"',
+        '<input id="signup-course" type="checkbox">',
+    ):
+        if token not in raw:
+            errors.append(f"{route}: signup form is missing {token!r}")
 
 
 def main():
@@ -105,9 +177,7 @@ def main():
         if p.html_lang != "en":
             errors.append(f"{route}: expected html lang='en', got {p.html_lang!r}")
 
-        # No signup can be delivered yet: see signup/README.md.
-        if 'type="email"' in raw or "/api/v1/epsilon" in raw:
-            errors.append(f"{route}: signup form published without a working endpoint")
+        check_form(errors, route, raw)
 
         # Every internal link must resolve, including its fragment.
         for href in p.anchors:
@@ -116,7 +186,7 @@ def main():
                 continue
             if not url_exists_in_dist(target.geturl()):
                 errors.append(f"{route}: broken internal link {href!r}")
-            elif target.fragment and target.path.endswith("/"):
+            elif target.fragment and target.path.endswith("/") and target.path not in GATED_PATHS:
                 linked = (DIST / target.path.lstrip("/") / "index.html").read_text(encoding="utf-8")
                 if f'id="{target.fragment}"' not in linked:
                     errors.append(f"{route}: missing link target {href!r}")
@@ -199,6 +269,10 @@ def main():
                 errors.append(f"{route}: img missing alt attribute: {img}")
             if not img.get("width") or not img.get("height"):
                 errors.append(f"{route}: img missing width/height: {img}")
+
+    check_gate(errors)
+    for path in sorted(GATED.glob("gate/*.html")):
+        check_form(errors, str(path), path.read_text(encoding="utf-8"))
 
     # Validate 404.html
     p404 = DIST / "404.html"
