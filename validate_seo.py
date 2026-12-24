@@ -112,7 +112,7 @@ def check_gate(errors):
         data = path.read_bytes()
         if data in hashes or rel in GATED_PATHS:
             errors.append(f"{rel}: gated file published in dist/")
-        if path.suffix in (".html", ".txt", ".xml", ".js", ".json", ".md", ".webmanifest"):
+        if path.suffix in (".html", ".txt", ".xml", ".js", ".json", ".md", ".webmanifest", ".svg", ".css"):
             text = words(data.decode("utf-8")).split()
             if any(" ".join(text[i:i + 8]) in secret for i in range(len(text) - 7)):
                 errors.append(f"{rel}: contains text from a gated chapter")

@@ -155,7 +155,8 @@ if ($("#bookmark")) {
 }
 const audio = $("audio");
 if (audio) {
-  audio.playbackRate = +read("speed", 1);
+  // The source loads later, which resets the rate to the default one.
+  audio.defaultPlaybackRate = audio.playbackRate = +read("speed", 1);
   $("#speed").value = audio.playbackRate;
   $("#speed").onchange = (event) => {
     audio.playbackRate = +event.target.value;

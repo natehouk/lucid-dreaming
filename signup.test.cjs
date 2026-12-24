@@ -129,6 +129,7 @@ async function journey(browser, { site, mock }) {
   await p.reload();
   await p.waitForFunction(() => document.querySelector("audio").currentTime >= 14);
   assert.equal(await p.inputValue("#speed"), "1.5");
+  assert.equal(await p.evaluate(() => document.querySelector("audio").playbackRate), 1.5);
   for (const href of await p.locator("#book-files ~ .download").evaluateAll((all) => all.map((a) => a.href))) {
     const name = decodeURIComponent(new URL(href).pathname).slice(1);
     const file = await context.request.get(href);

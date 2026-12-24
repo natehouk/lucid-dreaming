@@ -111,10 +111,13 @@ export function service({
 
   // A link to the book that works once. Up to five can be waiting at a time.
   async function invite(kind, id, state, save, job) {
-    state.links = [
-      ...(state.links ?? []).filter((link) => link.until > now() && link.token !== job.id),
-      { token: job.id, until: job.at + openFor },
-    ].slice(-5);
+    const links = (state.links ?? []).filter((link) => link.until > now());
+    const mine = links.find((link) => link.token === job.id);
+    // The email arrived and was used although its answer got lost. Do not reopen it.
+    if (mine?.used) return;
+    if (!mine) links.push({ token: job.id, until: job.at + openFor });
+    const waiting = links.filter((link) => !link.used).slice(-5);
+    state.links = links.filter((link) => link.used || waiting.includes(link));
     await save();
     if (!(await mail(kind, id, state, job, job.id))) report('dreamremnant_rejected_review');
   }
@@ -122,6 +125,14 @@ export function service({
   const jobs = {
     async signup(id, state, save, job) {
       if (state.blocked || (await stopping(id))) return;
+      // A late retry must not undo a newer signup, confirmation or unsubscribe.
+      if (
+        state.request?.requested > job.at ||
+        state.consent?.token === job.id ||
+        state.consent?.requested > job.at ||
+        state.stopped > job.at
+      )
+        return;
       // A confirmed reader who changes nothing just needs a way back in.
       if (state.subscribed && (!job.course || state.course))
         return invite('access', id, state, save, { ...job, course: false });
@@ -176,8 +187,11 @@ export function service({
       if (row.state === 'inactive') report('dreamremnant_inactive_review');
     },
     // Ends the newsletter and course emails. The book stays open.
-    async stop(id, state, save) {
+    async stop(id, state, save, job) {
+      // Left over from before a newer confirmation.
+      if (state.consent?.confirmed > job.at) return;
       if (!state.confirmed) state.blocked = true;
+      state.stopped = now();
       state.subscribed = false;
       state.course = false;
       delete state.request;
@@ -199,18 +213,22 @@ export function service({
       if (sealed === null) return;
       const job = open(secret, name, sealed);
       const mails = !['stop', 'expire'].includes(job.kind);
-      if (mails && now() >= job.until) report('dreamremnant_expired_review');
-      else if (mails && !permitted(job.address)) await add(id, job, now() + 5 * minute);
+      let next;
+      if (mails && now() >= job.until) {
+        // Signing up again then asks for a confirmation and tries Kit afresh.
+        if (job.kind === 'enroll' && state.consent?.token === job.token) state.subscribed = false;
+        report('dreamremnant_expired_review');
+      } else if (mails && !permitted(job.address)) next = await add(id, job, now() + 5 * minute);
       else
         try {
           await jobs[job.kind](id, state, save, job);
         } catch {
           // Resend keeps a key for 24 hours and every mail job ends sooner.
           job.failures = (job.failures ?? 0) + 1;
-          await add(id, job, now() + Math.min(hour, minute * 2 ** (job.failures - 1)));
+          next = await add(id, job, now() + Math.min(hour, minute * 2 ** (job.failures - 1)));
           report('dreamremnant_retry');
         }
-      await store.delete(name);
+      if (next !== name) await store.delete(name);
       await save();
     });
   }
@@ -251,8 +269,10 @@ export function service({
     const { id, token } = checked;
     if (action === 'stop') {
       // Never wait for a worker's lease. Works in every mode, including off.
+      // The job comes first, so a marker never exists without work to clear it,
+      // and is due later, so the scheduled worker cannot run in between.
+      const job = await add(id, { id: randomUUID(), kind: 'stop', at: now() }, now() + minute);
       await store.set('stop/' + id, '1');
-      const job = await add(id, { id: randomUUID(), kind: 'stop' });
       await defer(() => attempt(job));
       return answer(200);
     }
@@ -260,15 +280,17 @@ export function service({
     const found = await ledger(ctx, id, async (state, save) => {
       const at = now();
       if (action === 'open') {
-        const link = state.links?.find((item) => item.token === token && item.until > at);
+        const link = state.links?.find((item) => item.token === token && !item.used && item.until > at);
         if (!link) return false;
-        state.links = state.links.filter((item) => item !== link);
+        link.used = true;
         await save();
         return true;
       }
       const { request } = state;
       if (request?.token !== token || at >= request.until || (await stopping(id))) return false;
       const { address, course: wanted, source, requested } = request;
+      // Never record a consent that nothing may act on yet.
+      if (!permitted(address)) return null;
       const job = { address, course: wanted, token, at, until: at + 23 * hour };
       // Both jobs check the consent below, so a crash here enrolls nobody.
       added.push(await add(id, { ...job, id: randomUUID(), kind: 'book' }));
@@ -282,6 +304,7 @@ export function service({
       await save();
       return true;
     });
+    if (found === null) return answer(503);
     if (!found) return answer(410);
     if (added.length)
       await defer(async () => {

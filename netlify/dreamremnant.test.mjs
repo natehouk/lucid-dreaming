@@ -428,6 +428,99 @@ test('Resend failures are retried without duplicates, and refusals are final', a
   assert.equal(c.mail(bob).length, 1, 'and can try again');
 });
 
+test('a late retry never revives a used link or replaces a newer signup', async () => {
+  const lose = (call) => {
+    if (call === 'POST /emails') throw Error('timeout');
+  };
+  let c = setup();
+  await c.join(ada);
+  c.after = lose;
+  await c.post(access(ada));
+  c.after = null;
+  const link = c.proof('open', ada, 'access');
+  assert.equal(await c.post(link), 200);
+  c.advance(2 * minute);
+  await c.drain();
+  assert.equal(await c.post(link), 410);
+
+  c = setup();
+  c.after = lose;
+  await c.post(signup(ada, false));
+  c.after = null;
+  c.advance(1000);
+  await c.post(signup(ada, true));
+  c.advance(2 * minute);
+  await c.drain();
+  assert.equal(await c.post(c.proof('confirm', ada)), 200);
+  assert.deepEqual(c.tags(ada), [77, 88]);
+
+  // Confirmed, then unsubscribed, before the first email's retry.
+  c = setup();
+  c.after = lose;
+  await c.post(signup(ada));
+  c.after = null;
+  await c.post(c.proof('confirm', ada));
+  await c.post(c.proof('stop', ada));
+  const sent = c.mail(ada).length;
+  c.advance(2 * minute);
+  await c.drain();
+  assert.equal(c.mail(ada).length, sent);
+});
+
+test('an unsubscribe that is only half stored is still carried out', async () => {
+  const c = setup();
+  await c.join(ada);
+  const { set } = c.store;
+  c.store.set = async (key, value) => {
+    if (key.startsWith('stop/')) throw Error('storage');
+    return set(key, value);
+  };
+  await assert.rejects(c.post(c.proof('stop', ada)));
+  c.store.set = set;
+  c.advance(2 * minute);
+  await c.drain();
+  assert.deepEqual(c.tags(ada), []);
+});
+
+test('an old unsubscribe cannot undo a newer confirmation', async () => {
+  const c = setup();
+  await c.join(ada);
+  const { delete: remove } = c.store;
+  let fail = true;
+  c.store.delete = async (key) => {
+    if (fail && key.startsWith('due/')) throw Error('storage');
+    return remove(key);
+  };
+  await c.post(c.proof('stop', ada));
+  fail = false;
+  c.advance(1000);
+  await c.post(signup(ada));
+  assert.equal(await c.post(c.proof('confirm', ada)), 200);
+  c.advance(2 * minute);
+  await c.drain();
+  assert.deepEqual(c.tags(ada), [77]);
+});
+
+test('a confirmation waits while signups are off, and expired enrollment can be repeated', async () => {
+  const c = setup();
+  await c.post(signup(ada));
+  const proof = c.proof('confirm', ada);
+  c.env.DREAMREMNANT_MODE = undefined;
+  const paused = await c.raw(proof);
+  assert.equal(paused.status, 503);
+  assert.equal(paused.headers.get('set-cookie'), null);
+  c.env.DREAMREMNANT_MODE = 'drain';
+  c.status = (call) => (call.includes('/emails') ? 0 : 500);
+  assert.equal(await c.post(proof), 200);
+  c.advance(7 * day);
+  await c.drain();
+  c.status = null;
+  c.env.DREAMREMNANT_MODE = 'public';
+  await c.post(signup(ada));
+  assert.equal(await c.post(c.proof('confirm', ada)), 200);
+  assert.deepEqual(c.tags(ada), [77]);
+});
+
 test('people Kit cannot mail are never reactivated', async () => {
   for (const state of ['bounced', 'complained']) {
     const c = setup();

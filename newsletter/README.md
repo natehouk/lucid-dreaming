@@ -18,12 +18,12 @@ Signup on dreamremnant.org, **off by default**. It follows the double opt-in use
 
 ## The switch
 
-| `DREAMREMNANT_MODE` | Signup form | Signups | New links for readers | Links already sent, cookies, unsubscribe |
-| --- | --- | --- | --- | --- |
-| unset, or anything else | hidden | refused | refused | work |
-| `controlled` | hidden | one rehearsal address | that address only | work |
-| `public` | shown | everyone | sent | work |
-| `drain` | hidden | refused | sent | work |
+| `DREAMREMNANT_MODE` | Signup form | Signups | Confirmation links already sent | New links for readers | Book links, cookies, unsubscribe |
+| --- | --- | --- | --- | --- | --- |
+| unset, or anything else | hidden | refused | paused | refused | work |
+| `controlled` | hidden | one rehearsal address | that address only | that address only | work |
+| `public` | shown | everyone | work | sent | work |
+| `drain` | hidden | refused | work | sent | work |
 
 Netlify applies a change after a new production deploy. Deploy previews show the form for review but never accept an address, whatever the variables say.
 
@@ -66,7 +66,7 @@ Send the newsletter only to the newsletter tag, never to all subscribers, becaus
 ## Reliability
 
 - The Netlify Blobs store `dreamremnant-readers` holds one encrypted record per reader, named by a keyed hash. Addresses are erased when the work ends. Consent times and choices stay. Never delete the store.
-- `dreamremnant-retries` runs every five minutes with backoff up to an hour. If Kit is down, confirmed readers still get the book and enrollment retries for 7 days. New confirmation emails wait for Kit, for up to 12 hours.
+- `dreamremnant-retries` runs every five minutes with backoff up to an hour. If Kit is down, confirmed readers still get the book and enrollment retries for 7 days. After that, signing up again repeats the confirmation. New confirmation emails wait for Kit, for up to 12 hours.
 - Logs contain event names only. `dreamremnant_retry` is normal if occasional. `dreamremnant_expired_review` means mail or enrollment did not finish. `dreamremnant_rejected_review` means Resend refused a message. `dreamremnant_unavailable`, `dreamremnant_book_unavailable` and `dreamremnant_retry_unavailable` mean a function failed.
 
 ## Going live
@@ -79,6 +79,6 @@ Each step needs owner approval.
 4. Add the settings with `DREAMREMNANT_MODE=public`, then merge PR #12, so the gate and the form go live in one deploy. For a rehearsal first, use `controlled` in a quiet hour: other visitors cannot sign up during it. Post `{"action":"signup","source":"home","address":"SPARE ADDRESS","course":false}` from the browser console on dreamremnant.org.
 5. Sign up with a spare address. Check both emails, the tags, chapter 2, the audiobook, `/unlock/` on a second device and unsubscribe.
 
-To stop signups later, use `drain`. To reopen the book to everyone, restore the previous deploy in Netlify.
+To stop signups later, use `drain`. Once anyone has signed up, do not restore a deploy from before the signup: unsubscribe links, tag removal and address clean-up would stop. To reopen the book to everyone, open a pull request that makes `dreamremnant-book.mjs` serve every request, and leave the other functions in place.
 
 No live Kit, Resend or Netlify Blobs behaviour has been verified yet. `npm test` and `node signup.test.cjs` run offline with mocks.

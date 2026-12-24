@@ -215,6 +215,7 @@ pre-order, curriculum or date, because none of those has been decided.
 | **4. Course** | Contents, date, payment and refund terms, then production and sale | Needs owner decisions |
 
 Rollback: every phase is a normal pull request, and Netlify keeps the previous deploy.
+After the first signup, use `drain` instead: see [`newsletter/README.md`](../newsletter/README.md).
 
 ### 4.1 Local checks
 
