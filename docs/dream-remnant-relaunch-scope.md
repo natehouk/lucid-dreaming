@@ -3,14 +3,21 @@
 Orca item 906 · owner: Nathaniel Houk · repo: `natehouk/lucid-dreaming` (site directory
 `dreamremnant.org`)
 
-Status: **scope only**. This document plans the relaunch. It does not publish marketing
-claims or deploy to production. The companion design preview
-([`web/preview/`](../web/preview/), route `/preview/`, `noindex`) is a sketch for owner
-review and uses draft, placeholder copy.
+Status: **phase 2 built on PR #12, not merged or deployed to production.**
+
+### Owner decisions, 24 December 2026
+
+1. The preview design in the classic Epsilon branding is **approved** and now applies to
+   the whole site. Newsreader stays for long-form prose.
+2. The **full book is free**. Every chapter and download stays open at its current URL with
+   no email gate. Only the **€99 course** is paid. This replaces the earlier plan for a
+   limited or newsletter-gated book.
+
+The separate `/preview/` page is gone now that the real pages carry the design.
 
 ---
 
-## 1. Audit
+## 1. Audit (before the relaunch)
 
 ### 1.1 Framework and build
 
@@ -46,8 +53,8 @@ review and uses draft, placeholder copy.
 - **Dream Journal** (fillable PDF + Markdown), the source **Lucid Dreaming** PPTX and
   Keynote, and the **The Single Halting Code** case-study PDF.
 - 8 written lessons and a 30-day practice.
-- The whole guide is currently **free and ungated**; there is no paid tier, no email
-  capture, no price, and no waitlist anywhere on the site.
+- At the time of the audit the whole guide was **free and ungated**, with no paid tier,
+  email capture, price or waitlist. The guide stays that way.
 
 ### 1.4 Newsletter, Kit and analytics
 
@@ -90,15 +97,13 @@ into that family system rather than invent a parallel one.
   Gaps to close in the redesign are contrast (lime is not text-safe; gold on night needs
   checking), a transcript for the audio, and larger hit targets.
 - **Performance**: `dist/` is ~24 MB, dominated by media — MP3 6.7 MB, combined PDF
-  3.4 MB, print PDF 3.2 MB, Keynote 2.7 MB, ePUB 2.6 MB, cover PNG 2.6 MB. The hero
-  `railway.webp` is 304 KB. The **Keynote/PPTX source files do not belong in the public
-  download set**; the cover PNG should ship as WebP/AVIF. HTML/CSS/JS are small.
+  3.4 MB, print PDF 3.2 MB, Keynote 2.7 MB, ePUB 2.6 MB, cover PNG 2.6 MB. The old hero
+  image was 304 KB and is no longer used. HTML/CSS/JS are small.
 
 ### 1.7 Conversion today
 
-There is essentially no funnel: every visitor is offered everything for free, with no
-next step to capture, warm or monetise. The strongest existing assets (the finished book,
-the 8-lesson course, the recall tools) are not sequenced into a journey.
+There is no paid offer and no way to hear about one. The book, lessons and recall tools
+were not sequenced into a journey.
 
 ---
 
@@ -119,14 +124,14 @@ studio.
    - primary accent **lime `#c6f432`** (Epsilon classic);
    - secondary accent **moon gold `#f3c47d`** retained on night panels, keeping the Dream
      Remnant signature;
-   - sparing highlight `#ff5534` for one emphasised word.
-3. **Type**: Space Grotesk for UI and headings, JetBrains Mono for meta/labels. Decision
-   needed: keep **Newsreader for long-form chapter prose** (better reading comfort, retains
-   the guide's editorial character) or go fully Epsilon. The preview uses Space Grotesk
-   throughout to show the most "Epsilon" version.
-4. **Mark**: keep the crescent/moon line mark, placed on a lime chip with a 2px black
-   border and hard shadow (the Epsilon product-mark pattern). The night railway hero can
-   stay as an inner panel, framed like a poster rather than a full-bleed background.
+   - sparing highlight for one emphasised word: `#ff5534` on night, `#f04a28` on cream
+     because the original is only 2.95:1 there.
+   - light is the default; the existing toggle keeps a dark theme on the night ground.
+3. **Type**: Space Grotesk for UI and headings, JetBrains Mono for meta and labels,
+   Newsreader for lesson and chapter prose. The preview file itself used Space Grotesk for
+   its chapter excerpt; the owner decision to keep Newsreader wins.
+4. **Mark**: the crescent line mark on a lime chip with a 2px border and hard shadow. The
+   night railway hero is not part of the approved design. It remains the social image.
 5. **Components**: 2px black borders, hard offset shadows, flat cards, uppercase mono
    eyebrows, one primary CTA per screen, night "panel" blocks for course and signup.
 
@@ -142,146 +147,87 @@ studio.
 
 ### 2.3 SEO
 
-- Preserve the existing technical SEO and validation gate; do not regress it.
-- Extend `llms.txt`/`llms-full.txt` to describe only **shipped** pages (free chapter,
-  book delivery, course) once they exist. The preview stays out of both.
-- Add `Book`/`Offer` schema when pricing is approved, an FAQ block on the course page
-  using **approved** copy only, and stronger internal linking between chapters, lessons
-  and the free-chapter landing page.
+- Preserve the existing technical SEO, structured data, redirects and validation gate.
+- `/course/` is an ordinary `WebPage`. Add `Offer` markup only once the course is on sale.
 - Keep a single canonical origin and the AI-crawler policy.
 
 ### 2.4 Performance
 
-- Remove `Lucid Dreaming.pptx` and `.key` from the published downloads (they are source
-  material, not reader editions) or move them to a separate archive repo.
-- Re-encode the cover PNG to WebP/AVIF with explicit dimensions; keep the WebP hero and
-  lazy-load media; consider `preload="none"` on the audio element.
+- All existing downloads stay published at their current URLs, including the slides.
+- Later option: offer a lighter cover image beside the PNG.
 - Budget: HTML+CSS+JS < 100 KB compressed, LCP < 2.0 s on a mid-range phone.
 
-### 2.5 Conversion paths
+### 2.5 Reader paths
 
-- One primary action per page. Home → free chapter → book signup → course waitlist.
-- Persistent but unobtrusive "Get the book" CTA; footer newsletter field;
-  no aggressive pop-ups or exit-intent dark patterns.
+- Home leads to the lessons and the free book, then to the course page.
+- No pop-ups, gates or email requirement on any chapter or download.
 
 ---
 
 ## 3. Funnel plan
 
-Value ladder: **free chapter → newsletter-gated limited book → €99 course**, with a
-validation gate before any expensive production (full course, audiobook).
+**Free book and lessons → optional newsletter and course interest → €99 course.**
 
-### 3.1 Step 1 — Free chapter (acquisition)
+### 3.1 Free book and lessons
 
-- Keep chapter 1 of *The Last Thing I Remember* free, public and indexable, on a focused
-  landing page (`/start/`) with the existing chapter readable in place.
-- Primary CTA: "Get the full guide" (email). Secondary: read the next lesson.
-- No email required to read, exactly as today.
+Everything in the library, `/read/` and `/learn/` is open. Nothing is delivered by email.
 
-### 3.2 Step 2 — Newsletter-gated limited book (list + lead magnet)
+### 3.2 Newsletter and course interest (prepared, not published)
 
-- Visitor submits email to the **shared Epsilon/Kit endpoint** (`/api/v1/epsilon` pattern
-  already used by `madebyepsilon.com`), with double opt-in via Resend.
-- On confirmation, deliver the **limited edition of the full book in HTML, PDF and ePUB**.
-  Open decision: define "limited" precisely. Two sensible readings:
-  1. the complete guide without the course's expanded exercises and reading notes; or
-  2. the complete guide but without the private journal / recall tooling.
-  The owner should choose one before build; either keeps the course as the upgrade.
-- Delivery options, cheapest first: Kit's built-in email delivery; a thank-you page
-  (`/book/`) with direct downloads; or a tokenised link. Do not rely on hiding URLs alone.
-- The limited edition is generated from the existing manuscript and editions, so this is
-  a packaging and permissions job, not new writing.
+The markup is in [`signup/`](../signup/README.md) with the full list of what it needs. In
+short: two Kit tags, support in the fleet `/api/v1/epsilon` endpoint, confirmation emails
+and a privacy update. The endpoint currently accepts only its own origin,
+`madebyepsilon.com`, so a form here could not deliver. The validator blocks publishing one
+by accident.
 
-### 3.3 Step 3 — €99 course (revenue)
+### 3.3 €99 course
 
-- Course page sells the full, structured version: expanded lessons, checkpoints,
-  feedback, and the deep material already hinted at in the lessons.
-- Price: **€99 one-time** (owner-set). Consider an early-bird price for pre-orders.
-- No full course production before validation (below).
+`/course/` says the course is planned at €99 and is not on sale. It has no checkout,
+pre-order, curriculum or date, because none of those has been decided.
 
 ### 3.4 Validation before production
 
-- Instrument only what is needed: Kit subscriber counts and tags, plus a pre-order or
-  refundable-reservation signal. No third-party pixels unless the owner approves a
-  privacy-policy change.
-- Proposed gate (owner to confirm numbers and window):
-  - **Course**: 300 confirmed subscribers **and** 30 refundable pre-orders / deposits
-    (or 60 explicit "would pay €99" responses) within 60 days.
-  - **Audiobook**: only if 25+ listeners pre-order, else stay synthetic (Piper) or skip.
-- On signup, ask two questions: willingness to pay (€49 / €79 / €99 / €149) and the top
-  expected outcome. Record answers as Kit tags/fields.
-- If the gate fails, keep the free chapter + newsletter book running and revisit the
-  course later. Nothing expensive is produced.
+- Measure only confirmed Kit subscribers and tags. No third-party pixels or analytics.
+- The earlier proposal of 300 confirmed subscribers within 60 days as a go-ahead for
+  production still needs an owner decision. Pre-orders are not offered.
 
 ### 3.5 Copy guardrails
 
-- No efficacy, medical or outcome claims. Keep the existing "education only, sleep comes
-  first" framing.
-- All funnel copy is draft until the owner approves it; the preview marks every offer as
-  planned/placeholder.
+- No efficacy, medical or outcome claims. Keep "education only, sleep comes first".
+- No invented curriculum, dates or testimonials.
 
 ---
 
 ## 4. Phased plan
 
-| Phase | Scope | Output | Gate |
-| --- | --- | --- | --- |
-| **0 — this PR** | Audit + plan + design preview | `docs/dream-remnant-relaunch-scope.md`, `/preview/` (`noindex`) | Owner reviews design and funnel |
-| **1 — Brand shell** | Adopt Epsilon tokens across home + shared chrome; keep content | Design migration on a branch, deploy preview | Owner approves branding + type decision |
-| **2 — Free chapter + list** | `/start/` landing; Kit/Resend double opt-in; limited book delivery; privacy update; `llms.txt` update | Working capture + delivery | Kit endpoint access; "limited edition" definition |
-| **3 — Course page** | Course sales page + waitlist / refundable pre-order; validation dashboard (Kit counts) | Validated intent | 60-day gate met |
-| **4 — Production** | Build course and limited editions; audiobook decision | Paid course live | Owner sign-off on claims and price |
+| Phase | Scope | Status |
+| --- | --- | --- |
+| **1. Scope** | Audit, plan and design preview | Done, design approved |
+| **2. Site** | Epsilon design on every page, free book kept open, `/course/` page, signup markup prepared | Built on PR #12 |
+| **3. Signup** | Kit tags, endpoint support, emails, privacy update, then publish the forms | Needs owner setup |
+| **4. Course** | Contents, date, payment and refund terms, then production and sale | Needs owner decisions |
 
-Rollback: every phase is a normal pull request; Netlify keeps the previous deploy, and the
-current stylesheet/chrome can stay behind the branch until the owner is happy.
+Rollback: every phase is a normal pull request, and Netlify keeps the previous deploy.
 
-### 4.1 First PR (this one) — design preview
-
-Small, isolated and safe:
-
-- `web/preview/index.html`, `preview.css`, `preview.js` — a self-contained, `noindex`
-  preview at `/preview/`, **not linked from any production page, nav or sitemap**.
-- `web/preview/fonts/` — OFL-licensed Space Grotesk and JetBrains Mono (licence included).
-- `docs/dream-remnant-relaunch-scope.md` — this document.
-- `validate_seo.py` — adds `/preview/` to `NOINDEX_PATHS` so the preview is explicitly
-  `noindex` and excluded from the sitemap.
-
-### 4.2 Local checks for the first PR
+### 4.1 Local checks
 
 ```sh
-python3 build.py            # regenerate dist/
-python3 validate_seo.py     # 24 HTML pages must pass
-node test.cjs               # existing browser journeys (Playwright)
+python3 build.py
+python3 validate_seo.py
+npx --yes http-server@14.1.1 dist -a 127.0.0.1 -p 18743 -c-1
+# In a second terminal, once the server is running and Playwright is available
+node test.cjs
 ```
 
-Preview-specific check (Playwright, no horizontal overflow, one `<h1>`, mock form):
-
-```sh
-npx --yes http-server@14.1.1 dist -a 127.0.0.1 -p 18744 -c-1
-# in another shell, with Playwright available:
-node /path/to/preview-check.cjs
-```
-
-Run all checks **before** pushing. Do not merge to `master` without owner review; Netlify
-deploy previews are fine, production is not.
+`test.cjs` covers every route, the menu, both themes, contrast of the main text pairs,
+reduced motion and layouts at 360, 768 and 1440 px.
 
 ---
 
-## 5. Decisions and blockers for the owner
+## 5. Open owner decisions
 
-1. **Branding**: approve the classic Epsilon direction (cream + lime + 2px black borders)
-   and decide whether Newsreader stays for long-form chapter prose.
-2. **"Limited edition" definition**: which of the two readings in §3.2 is intended, and
-   does any currently free chapter become gated? This affects trust and SEO.
-3. **Kit / Resend**: access to the shared endpoint, the Dream Remnant list/segment, the
-   confirmation sender, and who owns sending. Verify double opt-in and GDPR wording.
-4. **Analytics stance**: the privacy page currently forbids third-party analytics. Confirm
-   that Kit counts + Netlify logs are enough, or approve a self-hosted option and a
-   privacy-policy update.
-5. **Validation thresholds and mechanism**: confirm the numbers in §3.4 and the
-   pre-order/payment path (Stripe vs. Kit commerce), including refunds.
-6. **Audiobook**: budget and whether to keep the synthetic Piper narration.
-7. **Claims**: approve all funnel copy; none is published by this scope.
-
-Until 2–5 are answered, Phases 2–4 stay blocked. Phase 1 (brand shell) can proceed on
-owner approval of 1.
+1. **Signup**: create the two Kit tags and choose between extending the shared endpoint and
+   deploying it on this site. Approve the form and email copy.
+2. **Course**: contents, opening date, payment provider and refund terms.
+3. **Go-ahead threshold** for producing the course.
+4. **Audiobook**: keep the synthetic narration or fund a human one.

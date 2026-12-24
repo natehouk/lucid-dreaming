@@ -5,12 +5,12 @@ from pathlib import Path
 import re
 import sys
 import tomllib
-from urllib.parse import unquote, urlparse
+from urllib.parse import unquote, urljoin, urlparse
 import xml.etree.ElementTree as ET
 
 BASE = "https://dreamremnant.org"
 DIST = Path("dist")
-NOINDEX_PATHS = {"/journal/", "/progress/", "/preview/"}
+NOINDEX_PATHS = {"/journal/", "/progress/"}
 
 
 class PageParser(HTMLParser):
@@ -22,6 +22,7 @@ class PageParser(HTMLParser):
         self.meta = []
         self.links = []
         self.imgs = []
+        self.anchors = []
         self.headings = []
         self.jsonld = []
         self.in_jsonld = False
@@ -37,6 +38,8 @@ class PageParser(HTMLParser):
             self.meta.append(d)
         elif tag == "link":
             self.links.append(d)
+        elif tag == "a" and d.get("href"):
+            self.anchors.append(d["href"])
         elif tag == "img":
             self.imgs.append(d)
         elif tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
@@ -101,6 +104,22 @@ def main():
         p.feed(raw)
         if p.html_lang != "en":
             errors.append(f"{route}: expected html lang='en', got {p.html_lang!r}")
+
+        # No signup can be delivered yet: see signup/README.md.
+        if 'type="email"' in raw or "/api/v1/epsilon" in raw:
+            errors.append(f"{route}: signup form published without a working endpoint")
+
+        # Every internal link must resolve, including its fragment.
+        for href in p.anchors:
+            target = urlparse(urljoin(BASE + route, href))
+            if target.netloc != urlparse(BASE).netloc:
+                continue
+            if not url_exists_in_dist(target.geturl()):
+                errors.append(f"{route}: broken internal link {href!r}")
+            elif target.fragment and target.path.endswith("/"):
+                linked = (DIST / target.path.lstrip("/") / "index.html").read_text(encoding="utf-8")
+                if f'id="{target.fragment}"' not in linked:
+                    errors.append(f"{route}: missing link target {href!r}")
 
         title = "".join(p.title).strip()
         if not title:
