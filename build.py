@@ -18,7 +18,9 @@ website_id = base + "/#website"
 author_ref = {"@type": "Person", "@id": author_id, "name": "Nathaniel Houk", "url": base + "/about/"}
 noindex_paths = {"/journal/", "/progress/"}
 out = Path("dist")
-shutil.copytree("web", out, dirs_exist_ok=True)
+# Netlify keeps dist/ between builds, so removed pages would stay published.
+shutil.rmtree(out, ignore_errors=True)
+shutil.copytree("web", out)
 book = "The-Last-Thing-I-Remember"
 files = {
     book+"-and-Dream-Journal.pdf": "Book with fillable journal · PDF",
