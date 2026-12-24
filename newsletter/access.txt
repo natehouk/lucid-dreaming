@@ -1,0 +1,15 @@
+Dream Remnant
+
+Your link to the book
+
+Here is a new link to The Last Thing I Remember.
+
+Open the book: {{open}}
+
+Open it on the device you want to read on. The link works once, within 7 days.
+
+If you didn’t ask for this, you can ignore this email.
+
+Dream Remnant · Epsilon Records, Amsterdam
+Unsubscribe from the newsletter: {{stop}}
+Privacy: {{site}}/about/#email-privacy

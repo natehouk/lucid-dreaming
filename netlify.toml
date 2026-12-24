@@ -2,6 +2,16 @@
   command = "python3 build.py"
   publish = "dist"
 
+[functions]
+  directory = "netlify/functions"
+
+[functions."dreamremnant*"]
+  included_files = ["newsletter/*.html", "newsletter/*.txt"]
+
+# build.py writes gated/ outside the published folder. Only this function has it.
+[functions."dreamremnant-book"]
+  included_files = ["gated/**"]
+
 [[headers]]
   for = "/*"
   [headers.values]

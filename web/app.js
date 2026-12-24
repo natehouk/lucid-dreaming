@@ -49,20 +49,13 @@ function localDate(date = new Date()) {
 $("#theme").onclick = () => {
   const root = document.documentElement;
   root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+  themeColor();
   try {
     localStorage.setItem("theme", root.dataset.theme);
   } catch {
     warn();
   }
 };
-$("#menu").onclick = () =>
-  $("#menu").setAttribute("aria-expanded", $("#nav").classList.toggle("open"));
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && $("#nav").classList.contains("open")) {
-    $("#menu").click();
-    $("#menu").focus();
-  }
-});
 const complete = read("lessons", []);
 const remaining = [1, 2, 3, 4, 5, 6, 7, 8].find((i) => !complete.includes(i));
 for (const row of all("[data-lesson]")) {
@@ -138,9 +131,11 @@ if ($("#count")) {
 }
 const last = read("chapter", 1);
 const marks = read("marks", []);
-if ($("[data-reader]") && last > 1) {
-  $("[data-reader]").href = "/read/" + Number(last) + "/";
-  show("[data-reader]", "Resume reading →");
+if (last > 1) {
+  for (const link of all("[data-reader]")) {
+    link.href = "/read/" + Number(last) + "/";
+    link.textContent = "Resume reading →";
+  }
 }
 if ($("#bookmark")) {
   const chapter = +$("article").dataset.chapter;
@@ -160,7 +155,8 @@ if ($("#bookmark")) {
 }
 const audio = $("audio");
 if (audio) {
-  audio.playbackRate = +read("speed", 1);
+  // The source loads later, which resets the rate to the default one.
+  audio.defaultPlaybackRate = audio.playbackRate = +read("speed", 1);
   $("#speed").value = audio.playbackRate;
   $("#speed").onchange = (event) => {
     audio.playbackRate = +event.target.value;
@@ -184,7 +180,7 @@ const progress = $("#progress");
 if (progress) {
   const pages = read("pages", []);
   node(
-    "h3",
+    "h2",
     complete.length + " / 8 lessons · " + days.length + " / 30 days",
     progress,
   );
@@ -198,13 +194,13 @@ if (progress) {
   );
   node("a", next ? "Go to day " + next : "Review practice", progress).href =
     "/practice/" + (next ? "#day" + next : "");
-  node("h3", "Book · " + pages.length + " of 8 sections opened", progress);
+  node("h2", "Book · " + pages.length + " of 8 sections opened", progress);
   node("a", "Resume section " + last, progress).href =
     "/read/" + Number(last) + "/";
   for (const id of marks)
     node("a", "★ Saved section " + id, progress).href =
       "/read/" + Number(id) + "/";
-  node("h3", "Achievements", progress);
+  node("h2", "Achievements", progress);
   for (const [label, earned] of [
     ["First insight", complete.length],
     ["All lessons", complete.length === 8],

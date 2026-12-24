@@ -1,0 +1,14 @@
+{
+  "name": "dream-remnant-functions",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "test": "node --test netlify/dreamremnant.test.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "11.1.15"
+  }
+}

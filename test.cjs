@@ -31,16 +31,23 @@ async function run(browser, width) {
     assert.equal(await p.locator('link[rel="canonical"]').getAttribute("href"), canonical);
     assert.equal(await p.locator('meta[property="og:url"]').getAttribute("content"), canonical);
   };
-  assert.equal(routes.length, 21);
+  assert.equal(routes.length, 17);
   for (const path of routes) await visit(path);
-  for (const path of ["/journal/", "/progress/"]) {
+  for (const path of ["/journal/", "/progress/", "/unlock/", "/unsubscribe/"]) {
     await visit(path);
     assert.match(await p.locator('meta[name="robots"]').getAttribute("content"), /noindex/);
   }
   await p.click("#theme");
   await visit("/");
-  assert.equal(await p.locator("html").getAttribute("data-theme"), "light");
-  if (width < 900) await p.click("#menu");
+  assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
+  if (width <= 1080) {
+    await p.click("#menu");
+    assert.equal(await p.getAttribute("#menu", "aria-expanded"), "true");
+    await p.keyboard.press("Escape");
+    assert.equal(await p.getAttribute("#menu", "aria-expanded"), "false");
+    assert.equal(await p.evaluate(() => document.activeElement.id), "menu");
+    await p.keyboard.press("Enter");
+  }
   await p.click("nav a");
   await p.click(".row");
   await p.click('[data-answer="0"]');
@@ -56,17 +63,17 @@ async function run(browser, width) {
     return fs.readFileSync(await file.path());
   };
   assert.match((await getFile("#calendar")).toString(), /COUNT=30/);
-  await visit("/read/2/");
+  await visit("/read/8/");
   await p.click("#bookmark");
   await visit("/progress/");
   assert.match(await p.innerText("#progress"), /1 \/ 8 lessons · 1 \/ 30 days/);
-  assert.match(await p.innerText("#progress"), /Saved section 2/);
+  assert.match(await p.innerText("#progress"), /Saved section 8/);
   await visit("/library/");
   if (width > 900) {
     const files = await p
       .locator("[download]")
       .evaluateAll((els) => els.map((e) => e.href));
-    assert.equal(files.length, 11);
+    assert.equal(files.length, 6);
     for (const url of files) {
       const path = decodeURIComponent(new URL(url).pathname).slice(1);
       const response = await context.request.get(url);
@@ -74,17 +81,18 @@ async function run(browser, width) {
       assert(fs.readFileSync(path).equals(await response.body()), path);
     }
   }
-  await p.waitForFunction(() => document.querySelector("audio").duration > 15);
-  await p.selectOption("#speed", "1.5");
-  await p.click("#forward");
-  await p.waitForFunction(
-    () => Number(localStorage.getItem("dream.position")) >= 14,
-  );
-  await p.reload({ waitUntil: "domcontentloaded" });
-  await p.waitForFunction(
-    () => document.querySelector("audio").currentTime >= 14,
-  );
-  assert.equal(await p.inputValue("#speed"), "1.5");
+  // Without the reading cookie every gated address shows the signup page.
+  assert(!(await p.locator("#player").isVisible()));
+  for (const path of [
+    ...[2, 3, 4, 5, 6, 7].map((n) => `/read/${n}/`),
+    "/read/2",
+    "/The-Last-Thing-I-Remember-and-Dream-Journal.pdf",
+    ...["pdf", "epub", "mp3", "md"].map((x) => "/The-Last-Thing-I-Remember." + x),
+  ]) {
+    const response = await context.request.get(base + path);
+    assert.equal(response.status(), 403, path);
+    assert.match(await response.text(), /data-signup="gate"/, path);
+  }
   await visit("/journal/");
   for (const date of ["2026-01-01", "2026-01-02"]) {
     await p.click("#new");
@@ -119,17 +127,77 @@ async function run(browser, width) {
   assert.equal(await p.locator("details").count(), 1);
   await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await context.setOffline(true);
-  await visit("/read/3/");
+  await visit("/read/8/");
   assert.deepEqual(errors, []);
   await context.close();
   console.log(
     width + "px passed all routes, interactive journeys and offline reading",
   );
 }
+// The page must work and stay navigable before or without the scripts.
+async function noScript(browser) {
+  const context = await browser.newContext({
+    viewport: { width: 360, height: 800 },
+    javaScriptEnabled: false,
+  });
+  const p = await context.newPage();
+  await p.goto(base + "/");
+  assert(await p.locator("nav a").first().isVisible());
+  assert(!(await p.locator("#menu").isVisible()));
+  await context.close();
+}
+// Contrast of the main text pairs in both themes, plus motion preferences.
+async function themes(browser) {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const p = await context.newPage();
+  await p.goto(base + "/");
+  for (const theme of ["light", "dark"]) {
+    const ratios = await p.evaluate((name) => {
+      document.documentElement.dataset.theme = name;
+      const css = getComputedStyle(document.documentElement);
+      const light = (token) => {
+        let hex = css.getPropertyValue(token).trim().slice(1);
+        if (hex.length === 3) hex = [...hex].map((c) => c + c).join("");
+        const [r, g, b] = [0, 2, 4].map((i) => {
+          const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+          return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const ratio = (a, b) => {
+        const [x, y] = [light(a), light(b)].sort((m, n) => n - m);
+        return (x + 0.05) / (y + 0.05);
+      };
+      return [
+        ["--ink", "--ground", 4.5],
+        ["--ink", "--surface", 4.5],
+        ["--soft", "--ground", 4.5],
+        ["--soft", "--surface", 4.5],
+        ["--on-accent", "--accent", 4.5],
+        ["--moon", "--night", 4.5],
+        ["--pop", "--ground", 3],
+        ["--focus", "--ground", 3],
+        ["--line", "--ground", 3],
+      ].map(([a, b, min]) => [a, b, min, ratio(a, b)]);
+    }, theme);
+    for (const [a, b, min, value] of ratios)
+      assert(value >= min, `${theme} ${a} on ${b}: ${value.toFixed(2)}`);
+  }
+  assert.equal(
+    await p.locator(".btn").first().evaluate((el) => getComputedStyle(el).transitionDuration),
+    "0s",
+  );
+  await context.close();
+  console.log("contrast, reduced motion and no-script navigation passed");
+}
 (async () => {
   const browser = await chromium.launch();
   try {
-    for (const width of [1440, 375]) await run(browser, width);
+    await Promise.all([
+      ...[1440, 768, 360].map((width) => run(browser, width)),
+      noScript(browser),
+      themes(browser),
+    ]);
   } finally {
     await browser.close();
   }
